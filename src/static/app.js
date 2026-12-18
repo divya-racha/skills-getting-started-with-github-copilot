@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <h4>${name}</h4>
           <p>${details.description}</p>
           <p><strong>Schedule:</strong> ${details.schedule}</p>
-          <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
+          <div class="participants"><h5>Participants</h5><ul>${details.participants.map(email => `<li>${email} <button class="unregister-btn" data-activity="${name}" data-email="${email}" title="Unregister">🗑️</button></li>`).join()}</ul></div><p><strong>Availability:</strong> ${spotsLeft} spots left</p>
         `;
 
         activitiesList.appendChild(activityCard);
@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const result = await response.json();
 
       if (response.ok) {
-        messageDiv.textContent = result.message;
+        messageDiv.textContent = result.message; fetchActivities();
         messageDiv.className = "success";
         signupForm.reset();
       } else {
@@ -84,3 +84,5 @@ document.addEventListener("DOMContentLoaded", () => {
   // Initialize app
   fetchActivities();
 });
+
+document.addEventListener("click", async (event) => { const btn = event.target.closest(".unregister-btn"); if (!btn) return; const activity = encodeURIComponent(btn.dataset.activity); const email = encodeURIComponent(btn.dataset.email); await fetch(`/activities/${activity}/unregister?email=${email}`, { method: "DELETE" }); fetchActivities(); });
